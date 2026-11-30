@@ -1,7 +1,7 @@
 ## jq (json-prettify)
 
-Alpine (`alpine:3.20`) with `jq` installed. It prettifies JSON files **in place**,
-equivalent to:
+Alpine (`alpine:3.20`) with `jq` installed. It prettifies JSON files **in place**
+(or just validates them with `--check`). Prettifying is equivalent to:
 
 ```bash
 tmp="$(mktemp)" && jq '.' input.json > "$tmp" && mv "$tmp" input.json
@@ -9,7 +9,7 @@ tmp="$(mktemp)" && jq '.' input.json > "$tmp" && mv "$tmp" input.json
 
 **Files**
 - `jq/Dockerfile` – image definition
-- `jq/prettify.sh` – entrypoint script (installed as `/usr/local/bin/prettify`)
+- `jq/prettify.sh` – entrypoint script (installed as `/usr/local/bin/prettify`), supports `--check`
 
 **Build**
 ```bash
@@ -27,6 +27,17 @@ docker run --rm -v "$(pwd):/data" json-prettify config.json other.json
 
 # Mount a single file
 docker run --rm -v "$(pwd)/config.json:/data/config.json" json-prettify config.json
+```
+
+**Validate only** (`--check` / `-c`, files are not modified)
+```bash
+docker run --rm -v "$(pwd):/data" json-prettify --check config.json other.json
+# valid: config.json
+# invalid: other.json      -> exit code 1
+```
+Uses `jq empty <file>`, which parses the JSON without printing anything. Handy in CI:
+```bash
+docker run --rm -v "$(pwd):/data" json-prettify -c *.json || echo "found invalid JSON"
 ```
 
 **Notes**
