@@ -1,6 +1,6 @@
 ## netutils
 
-Alpine (`alpine:3.20`) with a small set of tools for debugging network issues.
+Alpine (`alpine:3.24`) with a small set of tools for debugging network issues.
 
 | Tool              | Package          | Use it for                               |
 |-------------------|------------------|------------------------------------------|

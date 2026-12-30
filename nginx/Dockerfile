@@ -1,8 +1,10 @@
 # Nginx web server listening on port 8080
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 
-# Replace the default server config with one that listens on 8080
-RUN rm /etc/nginx/conf.d/default.conf
+# apk upgrade pulls in security fixes released after the base image was built;
+# then replace the default server config with one that listens on 8080
+RUN apk upgrade --no-cache \
+    && rm /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Static content

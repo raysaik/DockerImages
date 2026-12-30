@@ -1,5 +1,5 @@
 # Network debugging toolbox: netstat, dig, nslookup, telnet, curl, nc, ip, ss, openssl
-FROM alpine:3.20
+FROM alpine:3.24
 
 # net-tools      -> netstat (full version, replaces the BusyBox applet)
 # bind-tools     -> dig, nslookup
@@ -8,7 +8,9 @@ FROM alpine:3.20
 # netcat-openbsd -> nc (full version, replaces the BusyBox applet)
 # iproute2       -> ip, ss
 # openssl        -> openssl
-RUN apk add --no-cache \
+# apk upgrade pulls in security fixes released after the base image was built
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
         net-tools \
         bind-tools \
         busybox-extras \

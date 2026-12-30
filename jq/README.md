@@ -1,6 +1,6 @@
 ## jq (json-prettify)
 
-Alpine (`alpine:3.20`) with `jq` installed. It prettifies JSON files **in place**
+Alpine (`alpine:3.24`) with `jq` installed. It prettifies JSON files **in place**
 (or just validates them with `--check`). Prettifying is equivalent to:
 
 ```bash
