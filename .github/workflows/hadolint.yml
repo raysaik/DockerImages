@@ -1,0 +1,31 @@
+name: Hadolint
+
+# Runs on every PR (no path filter) so the check can be made a required
+# status check without leaving unrelated PRs stuck waiting for it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  hadolint:
+    name: hadolint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint all Dockerfiles
+        run: |
+          files=$(git ls-files 'Dockerfile' '*/Dockerfile' 'Dockerfile.*' '*/Dockerfile.*' '*.Dockerfile')
+          if [ -z "$files" ]; then
+            echo "No Dockerfiles found"
+            exit 0
+          fi
+          echo "Linting:"
+          echo "$files"
+          # Rules are configured in .hadolint.yaml; any finding fails the job
+          docker run --rm -v "$PWD:/work" -w /work hadolint/hadolint:v2.12.0 \
+            hadolint $files

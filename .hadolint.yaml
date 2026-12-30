@@ -1,0 +1,7 @@
+# Hadolint configuration (picked up automatically from the repo root)
+failure-threshold: style   # any finding fails the check
+
+ignored:
+  # Pin versions in apk add: Alpine removes old package versions from its
+  # repositories, so pinned versions break rebuilds. The base image tag is pinned instead.
+  - DL3018

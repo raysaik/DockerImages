@@ -11,6 +11,6 @@ COPY html/ /usr/share/nginx/html/
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1
+  CMD ["wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
 
 CMD ["nginx", "-g", "daemon off;"]
