@@ -1,0 +1,50 @@
+name: Trivy
+
+# Runs on every PR (no path filter) so the check can be made a required
+# status check without leaving unrelated PRs stuck waiting for it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  # Pinned by version and digest
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+jobs:
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and scan every image
+        run: |
+          status=0
+          for dockerfile in $(git ls-files 'Dockerfile' '*/Dockerfile'); do
+            dir=$(dirname "$dockerfile")
+            tag="scan-$(echo "$dir" | tr '/.' '--'):ci"
+            echo "::group::Build $dir"
+            docker build -t "$tag" "$dir"
+            echo "::endgroup::"
+
+            echo "::group::Scan $dir"
+            # Fail on HIGH/CRITICAL vulnerabilities that have a fix available
+            if ! docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v "$HOME/.cache/trivy:/root/.cache" \
+                "$TRIVY_IMAGE" image \
+                --scanners vuln \
+                --severity HIGH,CRITICAL \
+                --ignore-unfixed \
+                --exit-code 1 \
+                "$tag"; then
+              echo "::error file=$dockerfile::Trivy found HIGH/CRITICAL vulnerabilities in the $dir image"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"

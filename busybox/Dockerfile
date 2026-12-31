@@ -6,6 +6,8 @@ ARG BASH_VERSION=5.2.37
 RUN apk add --no-cache build-base curl bison
 
 WORKDIR /src
+# Fail the build if curl fails, not only if tar does
+SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 RUN curl -fsSL "https://ftp.gnu.org/gnu/bash/bash-${BASH_VERSION}.tar.gz" | tar xz
 
 WORKDIR /src/bash-${BASH_VERSION}

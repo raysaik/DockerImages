@@ -1,6 +1,6 @@
 ## nginx
 
-Nginx (`nginx:1.27-alpine`) configured to listen on **port 8080**.
+Nginx (`nginx:1.30-alpine`) configured to listen on **port 8080**.
 
 **Files**
 - `nginx/Dockerfile` – image definition (includes a health check)
